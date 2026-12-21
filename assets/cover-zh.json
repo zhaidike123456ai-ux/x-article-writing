@@ -1,0 +1,26 @@
+{
+  "language": "zh",
+  "anchorX": 358.5,
+  "anchorY": 222,
+  "scale": 0.9,
+  "angle": -4,
+  "slant": -0.13,
+  "badge": "PREVIEW",
+  "signature": [
+    2460,
+    892.5
+  ],
+  "topic": "可灵",
+  "version": "4.5",
+  "headline": [
+    "如何过版权？"
+  ],
+  "lead": "如何实现",
+  "highlight": "多参？",
+  "details": [
+    "45 秒 18 镜",
+    "完整提示词",
+    "开源",
+    "Skill"
+  ]
+}
