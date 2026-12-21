@@ -1,0 +1,17 @@
+{
+  "language": "zh",
+  "anchorX": 530,
+  "anchorY": 240,
+  "scale": 0.785,
+  "angle": -4,
+  "slant": -0.13,
+  "topic": "设计",
+  "version": "101",
+  "badge": "COVER",
+  "headline": ["封面怎么排？"],
+  "lead": "先看构图",
+  "highlight": "再排字",
+  "details": ["视觉重心", "字号层级", "手机预览"],
+  "signature": [2390, 920],
+  "signatureText": "Diko"
+}
