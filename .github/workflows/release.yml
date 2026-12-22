@@ -1,0 +1,43 @@
+name: 归档技能版本
+on:
+  push:
+    tags: ['v[0-9]+.[0-9]+.[0-9]+']
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: 核对版本并生成可直接解压的安装包
+        shell: bash
+        run: |
+          set -euo pipefail
+          tag="$GITHUB_REF_NAME"
+          [[ "$tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          test -f SKILL.md
+          test "$(git rev-parse HEAD:vendor/diko-cover)" = "$(cat vendor/diko-cover.tree)"
+          test -s vendor/diko-cover/SKILL.md
+          python3 -B -m unittest discover -s tests
+          file="x-article-writing-$tag.zip"
+          git archive --format=zip --prefix=x-article-writing/ HEAD -o "$file"
+          unzip -tq "$file"
+          sha256sum "$file" > "$file.sha256"
+          git for-each-ref --format='%(contents)' "refs/tags/$tag" > notes.md
+          if ! grep -q '[^[:space:]]' notes.md; then git log -1 --format=%B > notes.md; fi
+          url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/releases/download/$tag/$file"
+          printf '\n[下载 %s](%s) · [SHA-256 校验文件](%s.sha256)\n\n' "$file" "$url" "$url" >> notes.md
+          echo '解压得到 `x-article-writing`。恢复时先把当前同名目录备份到技能目录外，再整目录替换。纯写作无需安装依赖。使用内置封面时在该目录执行 `npm --prefix vendor/diko-cover ci --ignore-scripts` 后打开新会话。' >> notes.md
+          printf '\n对应提交 `%s`。校验命令为 `shasum -a 256 -c %s.sha256`。\n' "$(git rev-parse HEAD)" "$file" >> notes.md
+      - name: 创建新版本并保留旧版
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          file="x-article-writing-$GITHUB_REF_NAME.zip"
+          gh release create "$GITHUB_REF_NAME" "$file" "$file.sha256" \
+            --repo "$GITHUB_REPOSITORY" --verify-tag \
+            --title "X 文章写作 $GITHUB_REF_NAME" --notes-file notes.md

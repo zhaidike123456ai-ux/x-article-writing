@@ -165,7 +165,17 @@ function portable(p, style, warnings, stampOnly = false) {
       : 1100
     const sub = { stroke: neon ? 8 : 0, heading: true, weight: 800 }
     const x = p.lead ? label(p.lead, 0, y, subWidth, subHeight, text, sub) + 24 : 0
-    if (p.highlight) label(p.highlight, x, y, 1115 - x, subHeight, secondary, sub)
+    if (p.highlight) {
+      // Grow from the left edge and vertical center without reflowing the lead.
+      c.save()
+      if (p.highlightScale !== 1) {
+        c.translate(x, y + subHeight / 2)
+        c.scale(p.highlightScale, p.highlightScale)
+        c.translate(-x, -y - subHeight / 2)
+      }
+      label(p.highlight, x, y, 1115 - x, subHeight, p.highlightColor ?? secondary, sub)
+      c.restore()
+    }
     if (p.details?.length) {
       if (neon) {
         c.beginPath()

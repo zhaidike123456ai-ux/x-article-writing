@@ -39,6 +39,7 @@ function layout(source, defaults) {
     scale: wide ? 0.785 : 0.9,
     lead: '',
     highlight: '',
+    highlightScale: 1,
     focus: [0.5, 0.5],
     ...defaults,
     ...raw,
@@ -84,6 +85,13 @@ function layout(source, defaults) {
   if (p.signature != null)
     check(list(p.signature, 2) && p.signatureText !== '', 'Invalid signature')
   if (p.accent !== undefined) check(/^#[\da-fA-F]{6}$/.test(p.accent), 'Use a six-digit hex accent')
+  if (p.highlightColor !== undefined)
+    check(typeof p.highlightColor === 'string' && /^#[\da-fA-F]{6}$/.test(p.highlightColor),
+      'Use a six-digit hex highlightColor')
+  check(Number.isFinite(p.highlightScale) && p.highlightScale >= 0.75 && p.highlightScale <= 1.25,
+    'Use a highlightScale from 0.75 to 1.25')
+  check(p.highlight || (p.highlightScale === 1 && p.highlightColor === undefined),
+    'Set highlight before styling it')
   check(
     list([p.anchorX, p.anchorY, p.angle, p.slant, p.scale], 5) && p.scale > 0 && p.scale <= 4,
     'Invalid anchor, scale or tilt',
@@ -290,6 +298,8 @@ export async function render(source, dir, defaults = {}) {
     style = palette(p)
   const side = placement(p, w, h),
     warnings = new Set()
+  if (p.highlightScale > 1 && p.details?.length)
+    warnings.add('Enlarged highlight. Check the gap above the detail line in the mobile preview.')
   const { out: type, engine } = await drawType(p, style, w, h, side, warnings, source)
   const cover = await compose(p, style, side, w, h, source, type)
   const preview = proof(p, cover, type, warnings)

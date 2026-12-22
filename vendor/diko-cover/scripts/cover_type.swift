@@ -11,6 +11,8 @@ struct Layout: Decodable {
   let version, badge: String?
   let headline: [String]
   let lead, highlight: String
+  let highlightScale: CGFloat?
+  let highlightColor: String?
   let details: [String]?
   let signature: [CGFloat]?
   let signatureText: String?
@@ -37,6 +39,12 @@ typealias Col = NSColor
 let ink = "090C1C"
 let white = "FFFFFF"
 let cyan = "39EFFF"
+let zoom = p.highlightScale ?? 1
+let color = p.highlightColor ?? ("#" + cyan)
+guard (0.75...1.25).contains(zoom),
+  color.range(of: "^#[0-9A-Fa-f]{6}$", options: .regularExpression) != nil, color.count == 7
+else { stop("Use highlightScale from 0.75 to 1.25 and highlightColor in #RRGGBB.") }
+let highlightInk = String(color.dropFirst())
 let acid = "E0FF32"
 let ch = "PingFangSC-Semibold"
 let bold = "AvenirNext-Heavy"
@@ -132,7 +140,7 @@ func artwork() {
       txt(p.headline[0], 4, 95, 942, 177, ch, "142D86", 8, 4, ink, 13)
       txt(p.headline[0], 0, 84, 942, 177, ch, acid, 8, 4, ink, 10)
       txt(p.lead, 0, 293, 646, 178, ch, white, 7, 4, ink, 9)
-      txt(p.highlight, 666, 293, 446, 178, ch, cyan, 7, 4, ink, 9)
+      txt(p.highlight, 666, 293 + 89 * (1 - zoom), 446 * zoom, 178 * zoom, ch, highlightInk, 7, 4, ink, 9)
     } else {
       txt(p.topic, 105, -45, 485, 94, bold, white, 0, 1)
       if p.badge?.isEmpty == false {
@@ -144,7 +152,7 @@ func artwork() {
       txt(p.headline[1], 4, 237, 1070, 111, titleFont, "142D86", 2, 0, ink, 10)
       txt(p.headline[1], 0, 228, 1070, 111, titleFont, acid, 2, 0, ink, 8)
       txt(p.lead, 0, 376, 360, 93, titleFont, white, 1, 1, ink, 6)
-      txt(p.highlight, 385, 376, 735, 93, titleFont, cyan, 1, 1, ink, 6)
+      txt(p.highlight, 385, 376 + 46.5 * (1 - zoom), 735 * zoom, 93 * zoom, titleFont, highlightInk, 1, 1, ink, 6)
     }
     if let d = p.details {
       group(0, -30) {

@@ -82,6 +82,10 @@ test('shape errors fail before output and invalid sources stay local', async () 
     { protect: [[0, 0, 2, 1]] },
     { background: 'https://example.invalid/x.png' },
     { style: 'typo' },
+    { highlight: 'GO', highlightScale: '1.12' },
+    { highlight: 'GO', highlightScale: 2 },
+    { highlight: 'GO', highlightColor: '#fff' },
+    { highlightScale: 1.12 },
   ]) {
     const out = join(work, 'bad')
     await assert.rejects(render(layout('bad', bad), out))
@@ -98,4 +102,22 @@ test('portrait and logo, with alternate style', async () => {
   const r = await render(f, join(work, 'portrait'))
   assert.deepEqual([r.width, r.height, r.position], [1242, 1656, 'top'])
   assert.ok(ink(await read('portrait'), 870, 1325, 248, 165))
+})
+test('highlight can grow and change color without altering the heading or lead', async () => {
+  const params = { anchorX: 450, anchorY: 170, scale: 0.8, angle: 0, slant: 0,
+    lead: 'USE', highlight: 'ME', highlightColor: '#ff00aa' }
+  const variants = []
+  for (const [id, scale] of [['base', 1], ['large', 1.12]]) {
+    await render(layout(id, { ...params, highlightScale: scale }), join(work, id))
+    const c = await read(id)
+    const pixels = c.getImageData(0, 0, 3000, 1200).data
+    let count = 0
+    for (let i = 0; i < pixels.length; i += 4)
+      if (pixels[i] === 255 && pixels[i+1] === 0 && pixels[i+2] === 170 && pixels[i+3] === 255) count++
+    variants.push({ count, left: c.getImageData(0, 0, 800, 1000).data,
+      heading: c.getImageData(0, 0, 3000, 400).data })
+  }
+  assert.ok(variants[0].count > 2000 && variants[1].count > variants[0].count * 1.18)
+  for (const region of ['left', 'heading'])
+    assert.ok(Buffer.from(variants[0][region]).equals(Buffer.from(variants[1][region])), region)
 })
